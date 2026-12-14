@@ -30,11 +30,16 @@ jobs:
           ROUND_TO: ${{ vars.ROUND_TO }}
         run: python scripts/fetch.py
 
+      - name: 抓原價屋（失敗不影響主資料）
+        continue-on-error: true
+        run: python scripts/fetch_coolpc.py
+
       - name: 有變動才 commit
         run: |
           git add data.json
+          if [ -f coolpc.json ]; then git add coolpc.json; fi
           if git diff --cached --quiet; then
-            echo "data.json 無變動"
+            echo "資料無變動"
             exit 0
           fi
           git config user.name "bot"
