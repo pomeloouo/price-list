@@ -342,7 +342,7 @@ const BRAND = [[/華碩/g, " ASUS "], [/技嘉/g, " GIGABYTE "], [/微星/g, " M
   [/希捷/g, " SEAGATE "], [/威騰/g, " WD "], [/麗臺/g, " LEADTEK "], [/藍寶石?/g, " SAPPHIRE "], [/撼與/g, " SPARKLE "],
   [/映眾/g, " INNO3D "], [/宏碁/g, " ACER "], [/飛利浦/g, " PHILIPS "], [/羅技/g, " LOGITECH "], [/松聖/g, " MAVOLY "],
   [/全漢/g, " FSP "], [/振華/g, " SUPERFLOWER "], [/曜越/g, " THERMALTAKE "], [/喬思伯/g, " JONSBO "], [/君主/g, " MONTECH "],
-  [/凌航/g, " RAMSTA "], [/RYZEN\s*(\d)/g, " R$1 "], [/CORE\s*ULTRA\s*(\d)/g, " U$1 "]];
+  [/凌航/g, " RAMSTA "], [/芝奇/g, " GSKILL "], [/G\.?SKILL/g, " GSKILL "], [/宇瞻/g, " APACER "], [/創見/g, " TRANSCEND "], [/三星/g, " SAMSUNG "], [/英特爾/g, " INTEL "], [/明基/g, " BENQ "], [/科賦/g, " KLEVV "], [/佰維/g, " BIWIN "], [/廣穎/g, " SILICONPOWER "], [/巨蟒/g, " ANACOMDA "], [/博帝/g, " PATRIOT "], [/威剛/g, " ADATA "], [/RYZEN\s*(\d)/g, " R$1 "], [/CORE\s*ULTRA\s*(\d)/g, " U$1 "]];
 const STOP = new Set("HDMI DP VGA LAN ATX MATX ITX M2 BT TLC QLC SATA SATA3 PCIE USB TYPE TYPEC IPS VA TN HZ MHZ GB TB MB CM MM NB LED RGB ARGB MPK CSM AI".split(" "));
 const LOW = /^(DDR\d|WIFI\d?|GEN\d|PCIE\d|USB\d+|\d+W|\d+HZ|\d+MHZ|\d{1,2}G|\d{1,3}M|\d+(GB|TB)|2280|CL\d+)$/;
 function toks(s) {
@@ -361,9 +361,26 @@ function toks(s) {
     const a = seq[i], b = seq[i + 1];
     if ((/^[A-Z]+$/.test(a) && /^\d+$/.test(b)) || (/^\d+$/.test(a) && /^[A-Z]{1,3}$/.test(b))) add(a + b, 3);
   }
+  const raw = s.normalize("NFKC").toUpperCase();
+  const st = raw.match(/(\d+)\s*GB?\s*[*X×]\s*2(?!\d)/);
+  m.kit = !!st || /雙通/.test(raw); m.stick = st ? +st[1] : null;   // 記憶體雙通道套裝與單條容量
+  m.nb = /\bNB\b|筆電|SO-?DIMM/.test(raw);
   return m;
 }
+const BRANDS = new Set("ASUS GIGABYTE MSI CRUCIAL KINGSTON ADATA XPG TEAM CM CORSAIR SEAGATE WD LEADTEK SAPPHIRE SPARKLE INNO3D ACER PHILIPS LOGITECH MAVOLY FSP SUPERFLOWER THERMALTAKE JONSBO MONTECH RAMSTA AGI PNY UMAX GSKILL APACER TRANSCEND SAMSUNG AOC BENQ VIEWSONIC LG ZOTAC GALAX PALIT MICROSOFT HP DELL LENOVO ANACOMDA BIWIN KLEVV SILICONPOWER PATRIOT HIKVISION LEXAR SANDISK BIOSTAR ASROCK INTEL AMD".split(" "));
+const capsOf = T => [...T.keys()].filter(t => /^\d+(GB|TB|G|T)$/.test(t) && !/^\d(\.\d)?G$/.test(t)).map(t => t.replace(/B$/, ""));
+const brandsOf = T => [...T.keys()].filter(t => BRANDS.has(t) && t !== "INTEL" && t !== "AMD");
 function score(A, B) {
+  const ba = brandsOf(A), bb = brandsOf(B);
+  const brandPen = ba.length && bb.length && !ba.some(x => bb.includes(x)) ? 0.4 : 1;  // 品牌不同大幅降分
+  const ca = capsOf(A), cb = capsOf(B);
+  const capPen = ca.length && cb.length && !ca.some(x => cb.includes(x)) ? 0.5 : 1;  // 容量不同降分
+  let kitPen = A.kit !== B.kit ? 0.5 : 1;  // 單條 vs 雙通道套裝
+  if (A.stick && B.stick && A.stick !== B.stick) kitPen = 0.4;      // 套裝的單條容量不同
+  const nbPen = A.nb !== B.nb && /DDR/.test([...A.keys()].join(" ")) ? 0.6 : 1;  // 筆電條 vs 桌機條
+  return brandPen * capPen * kitPen * nbPen * score0(A, B);
+}
+function score0(A, B) {
   let S = 0, WA = 0, WB = 0, model = false;
   for (const [t, w] of A) { WA += w; const wb = B.get(t); if (wb) { S += Math.min(w, wb); if (w >= 3 && wb >= 3) model = true; } }
   for (const w of B.values()) WB += w;
@@ -562,7 +579,7 @@ function openPicker(slot, replaceId) {
   const s = pkSlot && SLOTS.find(x => x.id === pkSlot);
   $("pkTitle").textContent = s ? `選擇：${s.name}` : (pkReplace ? "換成其他商品" : "新增品項");
   const def = s ? (CATS.find(c => s.cats.test(c)) || "") : "";
-  $("pkCat").innerHTML = `<option value="">全部分類</option>` + CATS.map(c => `<option${c === def ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("pkCat").innerHTML = `<option value="">全部分類</option>` + CATS.map(c => `<option value="${esc(c)}"${c === def ? " selected" : ""}>${esc(c)}</option>`).join("");
   $("pkQ").value = ""; $("cuN").value = ""; $("cuP").value = "";
   $("pk").classList.add("open"); renderPicker();
 }
@@ -638,7 +655,7 @@ $("setBtn").onclick = () => {
   document.querySelectorAll("[name=cfBase]").forEach(r => r.checked = r.value === cfg.base);
   $("cfGift").checked = cfg.gift;
   const keep = $("bmCat").value;
-  $("bmCat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+  $("bmCat").innerHTML = CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   $("bmCat").value = keep || CATS.find(c => /主機板/.test(c)) || CATS[0];
   $("st").classList.add("open"); $("bmBody").innerHTML = `<div class="empty">載入原價屋資料…</div>`;
   loadCP().then(renderBM);
