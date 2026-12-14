@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>商品價目表</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mute:#6b7380;--line:#e3e6eb;--acc:#0b6bcb;--acc2:#e8f1fb;--hot:#c0392b}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mute:#6b7380;--line:#e3e6eb;--acc:#0b6bcb;--acc2:#e8f1fb;--hot:#c0392b;--ok:#1e8e3e;--warn:#b26a00}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
@@ -14,7 +14,7 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 h1{font-size:18px;margin:0}
 .meta{font-size:12px;color:var(--mute)}
 .bar{display:flex;gap:8px;margin-top:8px}
-input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
 input[type=search]{flex:1;min-width:0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -24,33 +24,66 @@ main{max-width:960px;margin:0 auto;padding:10px 12px 110px}
 .cat{margin:16px 0 6px;font-weight:700;font-size:14px;color:var(--mute)}
 .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
 .n{flex:1;min-width:0;word-break:break-word}
-.p{font-weight:700;white-space:nowrap}
+.p{font-weight:700;white-space:nowrap;text-align:right}
 .add{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--acc);background:var(--acc2);color:var(--acc);font-size:20px;line-height:1;cursor:pointer}
-.empty{text-align:center;color:var(--mute);padding:40px 0}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
 mark{background:#fff1a8;padding:0}
 #cartBtn{position:fixed;right:14px;bottom:14px;z-index:6;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:700;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
-#cart{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:none}
-#cart.open{display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:640px;max-height:85vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:none}
+.ov.open{display:flex;align-items:flex-end;justify-content:center}
+.ov.z2{z-index:12}.ov.z3{z-index:14}
+.sheet{background:#fff;width:100%;max-width:760px;height:92vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.sh{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sh b{flex:1}
 .sb{overflow:auto;padding:8px 14px;flex:1}
-.ci{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
-.ci .n{font-size:14px}
+.sf{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tot{flex:1;font-size:18px;font-weight:700}
+.btn{border:0;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer;white-space:nowrap;display:inline-block}
+.pri{background:var(--acc);color:#fff}.sec{background:#eef0f3}.dan{background:#fdecea;color:var(--hot)}
+.sm{padding:4px 9px;font-size:13px}
+.x{background:none;border:0;font-size:22px;cursor:pointer;line-height:1}
+.sec-t{font-weight:700;font-size:13px;color:var(--mute);margin:14px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ln{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.ln.miss{border-style:dashed;border-color:var(--hot);background:#fffafa}
+.ln.opt{border-style:dashed;background:#fbfbfc}
+.lr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lr>.n{flex:1 1 220px}.lr>b,.lr>.pin{margin-left:auto}
+.tag{flex:none;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--acc2);color:var(--acc)}
+.tag.req{background:#fdecea;color:var(--hot)}
 .q{display:flex;align-items:center;gap:4px}
 .q button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
-.sf{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tot{flex:1;font-size:18px;font-weight:700}
-.btn{border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
-.pri{background:var(--acc);color:#fff}.sec{background:#eef0f3}
-.x{background:none;border:0;font-size:22px;cursor:pointer}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+.pin{width:92px;text-align:right;padding:4px 6px}
+.cp{margin-top:6px;padding:6px 8px;border-radius:8px;background:#f4f8f4;font-size:13px}
+.cp.none{background:#f6f6f6;color:var(--mute)}.cp.sug{background:#fff8e6}
+.gift{color:var(--warn);font-size:12px}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--hot);font-weight:700}
+.sum{background:#f4f6fa;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.sum>div{display:flex;justify-content:space-between;gap:10px}
+.adm{display:none!important}body.admin .adm{display:flex!important}body.admin button.adm{display:inline-block!important}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cand{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.cand:hover{background:#f7f9fc}
+.sc{flex:none;font-size:12px;min-width:38px;text-align:center;border-radius:6px;background:#eef0f3;padding:0 4px}
+.sc.hi{background:#e3f4e8;color:var(--ok)}
+.warnbox{background:#fff8e6;color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0}
+label.ck{display:flex;gap:6px;align-items:center;font-size:14px;margin:3px 0}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:12pt;color:#000}
+  #print table{width:100%;border-collapse:collapse}
+  #print th,#print td{border:1px solid #999;padding:4px 6px;vertical-align:top}
+  #print .r{text-align:right;white-space:nowrap}
+  @page{margin:14mm}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <h1 id="siteName">商品價目表</h1>
-    <span class="meta" id="meta">載入中…</span>
+    <span class="flex"><span class="meta" id="meta">載入中…</span><button class="btn sec sm adm" id="setBtn">⚙ 後台</button></span>
   </div>
   <div class="bar">
     <input type="search" id="q" placeholder="搜尋品名（空格分隔多個關鍵字）">
@@ -64,127 +97,613 @@ mark{background:#fff1a8;padding:0}
 </header>
 
 <main id="list"></main>
-
 <button id="cartBtn">估價單 (0)</button>
-<div id="cart">
-  <div class="sheet">
-    <div class="sh"><b>估價單</b><button class="x" id="cartClose">×</button></div>
-    <div class="sb" id="cartBody"></div>
-    <div class="sf">
-      <span class="tot" id="cartTot">合計 $0</span>
-      <button class="btn sec" id="cartClear">清空</button>
-      <button class="btn pri" id="cartCopy">複製估價內容</button>
+
+<!-- 估價單 -->
+<div class="ov" id="qp"><div class="sheet">
+  <div class="sh">
+    <button class="x" data-close="qp" title="關閉">‹</button>
+    <input id="qTitle" placeholder="客戶 / 單據名稱" style="flex:1;min-width:120px">
+    <select id="qList" style="max-width:170px" title="切換估價單"></select>
+    <button class="btn sec sm" id="qNew">＋新單</button>
+    <button class="btn sec sm" id="qDup">複製一份</button>
+    <button class="btn dan sm" id="qDel">刪除</button>
+  </div>
+  <div class="sb" id="qBody"></div>
+  <div class="sf">
+    <span class="tot" id="qTot">合計 $0</span>
+    <button class="btn sec" id="qCopy">複製文字</button>
+    <button class="btn pri" id="qPrint">列印 / 存 PDF</button>
+  </div>
+</div></div>
+
+<!-- 選商品 -->
+<div class="ov z2" id="pk"><div class="sheet">
+  <div class="sh"><b id="pkTitle">選擇商品</b><button class="x" data-close="pk">×</button></div>
+  <div class="sh" style="border:0;padding-bottom:0">
+    <input type="search" id="pkQ" placeholder="搜尋" style="flex:1">
+    <select id="pkCat"></select>
+  </div>
+  <div class="sh adm" style="border:0">
+    <input id="cuN" placeholder="自訂品名（我這邊沒有的）" style="flex:1;min-width:160px"><input id="cuP" type="number" placeholder="售價" style="width:100px"><button class="btn sec sm" id="cuAdd">加入自訂</button>
+  </div>
+  <div class="sb" id="pkBody"></div>
+</div></div>
+
+<!-- 原價屋配對 -->
+<div class="ov z3" id="mt"><div class="sheet">
+  <div class="sh"><b>原價屋配對</b><button class="x" data-close="mt">×</button></div>
+  <div class="sb">
+    <div id="mtMine" style="font-weight:700"></div>
+    <div class="flex" style="margin:8px 0">
+      <button class="btn sec sm" id="mtNone">原價屋沒有這項</button>
+      <span class="flex">手動價格 <input id="mtMan" type="number" style="width:110px"><button class="btn sec sm" id="mtManOk">套用</button></span>
+      <button class="btn sec sm" id="mtClear">清除配對</button>
+    </div>
+    <input type="search" id="mtQ" style="width:100%">
+    <div id="mtBody"></div>
+  </div>
+</div></div>
+
+<!-- 後台設定 / 批次配對 -->
+<div class="ov z2" id="st"><div class="sheet">
+  <div class="sh"><b>後台</b><button class="x" data-close="st">×</button></div>
+  <div class="sb">
+    <div class="sec-t">利潤估算（只存在這台瀏覽器）</div>
+    <div class="flex">加價 % <input id="cfPct" type="number" style="width:80px"> 固定加價 $ <input id="cfAdd" type="number" style="width:80px"></div>
+    <div class="meta">填你 GitHub Variables 的 MARKUP_PCT / MARKUP_ADD，反推成本 = (售價 − 固定) ÷ (1 + %)。有進位，所以是估計值。</div>
+    <div class="sec-t">原價屋比價</div>
+    <label class="ck"><input type="radio" name="cfBase" value="orig">用原價（有 ↘ 降價時取降價前價格）</label>
+    <label class="ck"><input type="radio" name="cfBase" value="cur">用現價</label>
+    <label class="ck"><input type="checkbox" id="cfGift">原價屋價格扣掉贈品價值（有標牌價／價值的才扣）</label>
+    <div class="meta" id="cpMeta"></div>
+    <div class="sec-t"><span>批次配對</span><select id="bmCat"></select></div>
+    <div class="meta">每列是系統建議：對就按 ✓，原價屋沒賣按「沒有」，不對就在估價單裡用「找」自己挑。確認過的會記住。</div>
+    <div id="bmBody"></div>
+    <div class="sec-t">備份（估價單 + 配對 + 設定）</div>
+    <div class="flex">
+      <button class="btn sec" id="bkOut">匯出備份檔</button>
+      <label class="btn sec">匯入備份檔<input type="file" id="bkIn" accept=".json" hidden></label>
+      <button class="btn dan" id="admOff">離開後台模式</button>
     </div>
   </div>
-</div>
+</div></div>
+
+<div id="print"></div>
 <div id="toast"></div>
 
 <script>
 /* ===== 自訂區 ===== */
 const SITE_NAME = "商品價目表";          // 你的店名
-const CONTACT   = "";                    // 估價單複製時附在最後，例如 "LINE: xxx / 電話: xxx"
+const CONTACT   = "";                    // 估價單／PDF 最後附的聯絡方式，例如 "LINE: xxx / 電話: xxx"
+const NA_PRICE  = 99999;                 // 上游用來表示缺貨／洽詢的價格
 /* ================== */
 
+// 組電腦槽位（cats 比對我的分類名稱）
+const SLOTS = [
+  { id: "cpu",  name: "CPU",      req: 1, cats: /^CPU$/ },
+  { id: "mb",   name: "主機板",   req: 1, cats: /主機板/ },
+  { id: "ram",  name: "記憶體",   req: 1, cats: /記憶體/ },
+  { id: "ssd",  name: "SSD/硬碟", req: 1, cats: /硬碟|SSD/ },
+  { id: "psu",  name: "電源",     req: 1, cats: /電源供應器/ },
+  { id: "case", name: "機殼",     req: 1, cats: /機殼/ },
+  { id: "cool", name: "CPU散熱",  req: 1, cats: /CPU散熱/ },
+  { id: "vga",  name: "顯示卡",   req: 0, cats: /顯示卡/ },
+  { id: "os",   name: "作業系統", req: 0, cats: /作業系統/ },
+  { id: "lcd",  name: "螢幕",     req: 0, cats: /LCD|螢幕/ },
+  { id: "kbm",  name: "鍵盤滑鼠", req: 0, cats: /鍵盤|滑鼠/ },
+];
+// 我的分類 → 原價屋大類（縮小比對範圍，避免配到套裝機）
+const CP_MAP = [
+  [/^CPU$/, /處理器/], [/主機板/, /主機板/], [/記憶體/, /記憶體|隨身碟/],
+  [/硬碟|SSD/, /固態硬碟|內接硬碟|隨身碟|USB週邊/], [/電源供應器/, /電源供應器/],
+  [/機殼/, /機殼|CASE/], [/CPU散熱/, /散熱|水冷/], [/系統風扇/, /機殼風扇/],
+  [/顯示卡/, /顯示卡|音效卡/], [/LCD|螢幕/, /螢幕/], [/鍵盤|滑鼠/, /鍵盤|滑鼠/],
+  [/喇叭|耳機/, /喇叭|耳機/], [/作業系統/, /OS|軟體/], [/網路/, /IP分享器|NAS/],
+  [/準系統|筆電|平板/, /筆電|平板|小主機/], [/KVM|UPS/, /UPS|傳輸線/],
+  [/介面卡|USB週邊/, /USB週邊|介面|擴充/], [/視訊|攝影機/, /視訊/], [/線材|通用線/, /傳輸線|USB週邊/],
+];
+
 document.title = SITE_NAME;
-document.getElementById("siteName").textContent = SITE_NAME;
-
-let DATA = [], curCat = "全部", cart = {};
 const $ = id => document.getElementById(id);
-const fmt = n => "$" + n.toLocaleString("en-US");
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("瀏覽器儲存空間無法使用"); } },
+};
+$("siteName").textContent = SITE_NAME;
 
-try { cart = JSON.parse(localStorage.getItem("cart") || "{}"); } catch (e) { cart = {}; }
-const saveCart = () => { try { localStorage.setItem("cart", JSON.stringify(cart)); } catch (e) {} };
+/* ---------- 後台模式：網址加 ?admin 開啟，?admin=0 關閉 ---------- */
+const sp = new URLSearchParams(location.search);
+if (sp.has("admin")) { LS.set("admin", sp.get("admin") !== "0"); history.replaceState(null, "", location.pathname); }
+const ADMIN = !!LS.get("admin", false);
+document.body.classList.toggle("admin", ADMIN);
 
-fetch("data.json?t=" + Date.now())
-  .then(r => r.json())
-  .then(d => {
-    DATA = d.categories.flatMap(c => c.items.map(i => ({ c: c.c, n: i.n, p: i.p })));
-    $("meta").textContent = `共 ${d.count} 項 · 更新 ${d.updated}`;
-    // 品名或價格已變動的估價項目同步更新；已下架的移除
-    const idx = new Map(DATA.map(i => [i.c + "|" + i.n, i]));
-    for (const k in cart) { const it = idx.get(k); if (it) cart[k].p = it.p; else delete cart[k]; }
-    saveCart();
-    buildChips(d.categories.map(c => c.c));
-    render(); renderCart();
-  })
-  .catch(() => { $("meta").textContent = "資料載入失敗"; });
+/* ---------- 狀態 ---------- */
+let DATA = [], IDX = new Map(), CATS = [], curCat = "全部";
+let CP = null, CPG = [], cpLoading = null;
+let quotes = LS.get("quotes", {}), curId = LS.get("curQ", null);
+let cpmap = LS.get("cpmap", {});              // 我的品名 → 原價屋品名，或 "__none__"
+let cfg = Object.assign({ pct: 0, add: 0, base: "orig", gift: false }, LS.get("adminCfg", {}));
+const saveQ = () => { LS.set("quotes", quotes); LS.set("curQ", curId); };
 
-function buildChips(cats) {
-  $("chips").innerHTML = ["全部", ...cats].map(c =>
-    `<button class="chip${c === curCat ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+function newQuote(title = "", build = true) {
+  const q = { id: uid(), title, note: "", build, items: [], created: Date.now(), updated: Date.now() };
+  quotes[q.id] = q; curId = q.id; saveQ(); return q;
+}
+function cur() {
+  if (!curId || !quotes[curId]) {
+    const ids = Object.keys(quotes).sort((a, b) => quotes[b].updated - quotes[a].updated);
+    curId = ids.length ? ids[0] : newQuote().id;
+  }
+  return quotes[curId];
+}
+function touch() { cur().updated = Date.now(); saveQ(); renderQuote(); }
+
+// 舊版購物車 → 轉成一張估價單
+(function migrate() {
+  const old = LS.get("cart", null);
+  if (old && Object.keys(old).length) {
+    const q = newQuote("舊估價單", false);
+    for (const k in old) q.items.push({ id: uid(), slot: null, k, n: old[k].n, p: old[k].p, q: old[k].q });
+    saveQ();
+  }
+  try { localStorage.removeItem("cart"); } catch (e) {}
+})();
+
+/* ---------- 載入我的資料 ---------- */
+fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
+  DATA = d.categories.flatMap(c => c.items.map(i => ({ c: c.c, n: i.n, p: i.p, k: c.c + "|" + i.n })));
+  IDX = new Map(DATA.map(i => [i.k, i]));
+  CATS = d.categories.map(c => c.c);
+  $("meta").textContent = `共 ${d.count} 項 · 更新 ${d.updated}`;
+  buildChips(); render(); renderQuote();
+  if (ADMIN) loadCP();
+}).catch(() => { $("meta").textContent = "資料載入失敗"; });
+
+function buildChips() {
+  $("chips").innerHTML = ["全部", ...CATS].map(c => `<button class="chip${c === curCat ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
 $("chips").onclick = e => {
   const b = e.target.closest(".chip"); if (!b) return;
-  curCat = b.dataset.c;
-  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  curCat = b.dataset.c; document.querySelectorAll("#chips .chip").forEach(x => x.classList.toggle("on", x === b));
   render(); window.scrollTo(0, 0);
 };
+const kwOf = s => s.trim().toLowerCase().split(/\s+/).filter(Boolean);
+function hl(t, kws) {
+  let h = esc(t);
+  kws.forEach(k => { h = h.replace(new RegExp(esc(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); });
+  return h;
+}
+const priceTxt = p => p >= NA_PRICE ? "洽詢" : fmt(p);
 
 function render() {
-  const kws = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  let rows = DATA.filter(i =>
-    (curCat === "全部" || i.c === curCat) &&
-    kws.every(k => i.n.toLowerCase().includes(k)));
-  const s = $("sort").value;
+  const kws = kwOf($("q").value), s = $("sort").value;
+  let rows = DATA.filter(i => (curCat === "全部" || i.c === curCat) && kws.every(k => i.n.toLowerCase().includes(k)));
   if (s) rows = [...rows].sort((a, b) => s === "asc" ? a.p - b.p : b.p - a.p);
-
-  const hl = t => {
-    let h = esc(t);
-    kws.forEach(k => { h = h.replace(new RegExp(esc(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); });
-    return h;
-  };
   if (!rows.length) { $("list").innerHTML = `<div class="empty">找不到符合的商品</div>`; return; }
-
   let html = "", last = null;
-  rows.forEach((i, k) => {
+  for (const i of rows) {
     if (!s && i.c !== last) { html += `<div class="cat">${esc(i.c)}</div>`; last = i.c; }
-    html += `<div class="row"><span class="n">${hl(i.n)}</span><span class="p">${fmt(i.p)}</span>` +
-            `<button class="add" data-k="${esc(i.c + "|" + i.n)}" title="加入估價單">+</button></div>`;
-  });
+    html += `<div class="row"><span class="n">${hl(i.n, kws)}</span><span class="p">${priceTxt(i.p)}</span><button class="add" data-k="${esc(i.k)}" title="加入估價單">+</button></div>`;
+  }
   $("list").innerHTML = html;
 }
-let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(render, 150); };
+let t1; $("q").oninput = () => { clearTimeout(t1); t1 = setTimeout(render, 150); };
 $("sort").onchange = render;
+$("list").onclick = e => { const b = e.target.closest(".add"); if (b) { addItem(IDX.get(b.dataset.k)); toast("已加入估價單"); } };
 
-$("list").onclick = e => {
-  const b = e.target.closest(".add"); if (!b) return;
-  const k = b.dataset.k, it = DATA.find(i => i.c + "|" + i.n === k);
-  cart[k] = cart[k] ? { ...cart[k], q: cart[k].q + 1 } : { n: it.n, p: it.p, q: 1 };
-  saveCart(); renderCart(); toast("已加入估價單");
-};
-
-function renderCart() {
-  const ks = Object.keys(cart);
-  const qty = ks.reduce((a, k) => a + cart[k].q, 0);
-  const sum = ks.reduce((a, k) => a + cart[k].q * cart[k].p, 0);
-  $("cartBtn").textContent = `估價單 (${qty})`;
-  $("cartTot").textContent = "合計 " + fmt(sum);
-  $("cartBody").innerHTML = ks.length ? ks.map(k => `
-    <div class="ci"><span class="n">${esc(cart[k].n)}<br><small>${fmt(cart[k].p)}</small></span>
-      <span class="q"><button data-k="${esc(k)}" data-d="-1">−</button><b>${cart[k].q}</b><button data-k="${esc(k)}" data-d="1">+</button></span>
-      <b>${fmt(cart[k].p * cart[k].q)}</b></div>`).join("")
-    : `<div class="empty">尚未加入商品</div>`;
+/* ---------- 估價單資料操作 ---------- */
+const slotOf = c => SLOTS.find(s => s.cats.test(c));
+// 從價目表加入：同品項數量+1；組電腦模式下自動放進空的槽位
+function addItem(it) {
+  const q = cur();
+  const ex = q.items.find(l => l.k === it.k);
+  if (ex) { ex.q++; return touch(); }
+  let slot = null;
+  if (q.build) { const s = slotOf(it.c); if (s && !q.items.some(l => l.slot === s.id)) slot = s.id; }
+  q.items.push({ id: uid(), slot, k: it.k, n: it.n, p: it.p, q: 1 });
+  touch();
 }
-$("cartBody").onclick = e => {
-  const b = e.target.closest("button[data-d]"); if (!b) return;
-  const k = b.dataset.k; cart[k].q += +b.dataset.d;
-  if (cart[k].q <= 0) delete cart[k];
-  saveCart(); renderCart();
+function setSlot(slotId, it) {
+  const q = cur(), old = q.items.find(l => l.slot === slotId);
+  const line = { id: uid(), slot: slotId, k: it.k || null, n: it.n, p: it.p, q: old ? old.q : 1 };
+  if (it.cpN) line.cpN = it.cpN;
+  q.items = q.items.filter(l => l.slot !== slotId);
+  q.items.push(line); touch();
+}
+// 售價：手改 > 最新價目 > 加入時價格
+function lineInfo(l) {
+  const live = l.k ? IDX.get(l.k) : null;
+  const gone = !!(l.k && DATA.length && !live);
+  const base = live ? live.p : l.p;
+  const price = l.ov != null ? l.ov : base;
+  return { live, gone, base, price, na: price >= NA_PRICE };
+}
+
+/* ---------- 原價屋資料與比對 ---------- */
+function loadCP() {
+  if (cpLoading) return cpLoading;
+  cpLoading = fetch("coolpc.json?t=" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+    CPG = d.groups.map(g => g.c);
+    CP = d.groups.flatMap((g, gi) => g.items.map(i => ({ ...i, gi })));
+    CP.byName = new Map(CP.map(i => [i.n, i]));
+    $("cpMeta").textContent = `原價屋資料：${d.count} 筆 · 更新 ${d.updated}`;
+  }).catch(() => {
+    CP = []; CP.byName = new Map();
+    $("cpMeta").textContent = "原價屋資料尚未產生（到 GitHub Actions 手動跑一次）";
+  }).then(() => { renderQuote(); if ($("st").classList.contains("open")) renderBM(); });
+  return cpLoading;
+}
+const BRAND = [[/華碩/g, " ASUS "], [/技嘉/g, " GIGABYTE "], [/微星/g, " MSI "], [/美光/g, " CRUCIAL "], [/MICRON/g, " CRUCIAL "],
+  [/金士頓/g, " KINGSTON "], [/威剛/g, " ADATA "], [/十銓/g, " TEAM "], [/酷媽|COOLER\s*MASTER/g, " CM "], [/海盜船/g, " CORSAIR "],
+  [/希捷/g, " SEAGATE "], [/威騰/g, " WD "], [/麗臺/g, " LEADTEK "], [/藍寶石?/g, " SAPPHIRE "], [/撼與/g, " SPARKLE "],
+  [/映眾/g, " INNO3D "], [/宏碁/g, " ACER "], [/飛利浦/g, " PHILIPS "], [/羅技/g, " LOGITECH "], [/松聖/g, " MAVOLY "],
+  [/全漢/g, " FSP "], [/振華/g, " SUPERFLOWER "], [/曜越/g, " THERMALTAKE "], [/喬思伯/g, " JONSBO "], [/君主/g, " MONTECH "],
+  [/凌航/g, " RAMSTA "], [/RYZEN\s*(\d)/g, " R$1 "], [/CORE\s*ULTRA\s*(\d)/g, " U$1 "]];
+const STOP = new Set("HDMI DP VGA LAN ATX MATX ITX M2 BT TLC QLC SATA SATA3 PCIE USB TYPE TYPEC IPS VA TN HZ MHZ GB TB MB CM MM NB LED RGB ARGB MPK CSM AI".split(" "));
+const LOW = /^(DDR\d|WIFI\d?|GEN\d|PCIE\d|USB\d+|\d+W|\d+HZ|\d+MHZ|\d{1,2}G|\d{1,3}M|\d+(GB|TB)|2280|CL\d+)$/;
+function toks(s) {
+  let t = s.normalize("NFKC").toUpperCase();
+  for (const [re, r] of BRAND) t = t.replace(re, r);
+  const m = new Map();
+  const wOf = x => /\d/.test(x) && /[A-Z]/.test(x) ? (x.length >= 4 ? 3 : 1.5) : /^\d+$/.test(x) ? (x.length >= 3 ? 1.5 : 0) : 1;  // R5、AM4 這類短代號不算型號
+  const add = (x, w) => { if (x.length < 2 || STOP.has(x) || !w) return; if (LOW.test(x)) w = Math.min(w, 0.7); m.set(x, Math.max(m.get(x) || 0, w)); };
+  const seq = [];
+  for (const r of t.matchAll(/[A-Z0-9]+(?:[-.+_][A-Z0-9]+)*/g)) {
+    const parts = r[0].split(/[-.+_]/), j = parts.join("");
+    add(j, wOf(j)); seq.push(j);
+    if (parts.length > 1) parts.forEach(p => add(p, Math.min(wOf(p), 1.5)));
+  }
+  for (let i = 0; i + 1 < seq.length; i++) {  // "RX 9060 XT" → RX9060、9060XT
+    const a = seq[i], b = seq[i + 1];
+    if ((/^[A-Z]+$/.test(a) && /^\d+$/.test(b)) || (/^\d+$/.test(a) && /^[A-Z]{1,3}$/.test(b))) add(a + b, 3);
+  }
+  return m;
+}
+function score(A, B) {
+  let S = 0, WA = 0, WB = 0, model = false;
+  for (const [t, w] of A) { WA += w; const wb = B.get(t); if (wb) { S += Math.min(w, wb); if (w >= 3 && wb >= 3) model = true; } }
+  for (const w of B.values()) WB += w;
+  if (!model || !WA || !WB) return 0;
+  return 0.7 * S / WA + 0.3 * S / WB;
+}
+function cpPool(myCat) {
+  const hit = myCat && CP_MAP.find(([a]) => a.test(myCat));
+  const pool = hit ? CP.filter(i => hit[1].test(CPG[i.gi])) : CP.filter(i => !/套裝|小主機|福利/.test(CPG[i.gi]));
+  return pool.length ? pool : CP;
+}
+function suggest(name, myCat, n = 6) {
+  if (!CP || !CP.length) return [];
+  const A = toks(name);
+  return cpPool(myCat).map(i => {
+    i._t ||= toks(i.n);
+    let s = score(A, i._t);
+    if (/搭購|福利|二手|拆機/.test(i.n)) s *= 0.85;
+    return { i, s };
+  }).filter(x => x.s >= 0.35).sort((a, b) => b.s - a.s).slice(0, n);
+}
+function cpPrice(it) {
+  let p = cfg.base === "orig" ? Math.max(it.p, it.o || 0) : it.p;
+  if (cfg.gift && it.gv) p -= it.gv;
+  return p;
+}
+// 一列的原價屋狀態
+function cpOf(l, li) {
+  if (l.cpMan != null) return { st: "man", price: l.cpMan };
+  const bound = l.k ? cpmap[l.n] : l.cpN;
+  if (bound === "__none__") return { st: "none" };
+  if (!CP) return { st: "wait" };
+  if (bound) { const it = CP.byName.get(bound); return it ? { st: "ok", it, price: cpPrice(it) } : { st: "lost", name: bound }; }
+  const s = suggest(l.n, li.live?.c, 1)[0];
+  return s ? { st: "sug", it: s.i, s: s.s, price: cpPrice(s.i) } : { st: "nosug" };
+}
+const costOf = p => (cfg.pct || cfg.add) ? (p - (+cfg.add || 0)) / (1 + (+cfg.pct || 0) / 100) : null;
+
+/* ---------- 估價單畫面 ---------- */
+function renderQuote() {
+  const q = cur(), lines = q.items;
+  $("cartBtn").textContent = `估價單 (${lines.reduce((a, l) => a + l.q, 0)})`;
+  if (!$("qp").classList.contains("open")) return;
+  $("qTitle").value = q.title;
+  $("qList").innerHTML = Object.values(quotes).sort((a, b) => b.updated - a.updated)
+    .map(x => `<option value="${x.id}"${x.id === q.id ? " selected" : ""}>${esc(x.title || "未命名")} · ${new Date(x.updated).toLocaleDateString("zh-TW")}</option>`).join("");
+
+  const tot = { sale: 0, cp: 0, cpSale: 0, cpN: 0, pend: 0, cost: 0, costSale: 0, costSkip: 0, na: 0, gift: [] };
+  let html = `<label class="ck"><input type="checkbox" id="qBuild"${q.build ? " checked" : ""}>組電腦必備清單</label>`;
+  if (q.build) {
+    html += `<div class="sec-t">組電腦</div>`;
+    for (const s of SLOTS) {
+      const l = lines.find(x => x.slot === s.id);
+      html += l ? lineHtml(l, s, tot)
+        : `<div class="ln ${s.req ? "miss" : "opt"}"><div class="lr"><span class="tag${s.req ? " req" : ""}">${s.req ? "必" : "選"}</span><span class="n">${esc(s.name)}：未選擇</span><button class="btn sec sm" data-act="pick" data-slot="${s.id}">選擇</button></div></div>`;
+    }
+  }
+  const others = lines.filter(l => !q.build || !l.slot);
+  html += `<div class="sec-t"><span>${q.build ? "其他品項" : "品項"}</span><button class="btn sec sm" data-act="pick">＋ 新增品項</button></div>`;
+  html += others.length ? others.map(l => lineHtml(l, null, tot)).join("") : `<div class="empty">尚未加入商品</div>`;
+  const miss = q.build ? SLOTS.filter(s => s.req && !lines.some(l => l.slot === s.id)).map(s => s.name) : [];
+  if (miss.length) html += `<div class="warnbox">缺少必備：${miss.map(esc).join("、")}</div>`;
+  html += `<div class="sec-t">備註（會印在 PDF 上）</div><textarea id="qNote" rows="2" style="width:100%">${esc(q.note)}</textarea>`;
+
+  if (ADMIN) {
+    const diff = tot.cp - tot.cpSale;
+    html += `<div class="sum"><b>後台試算</b>
+      <div><span>我的總價</span><span>${fmt(tot.sale)}</span></div>
+      <div><span>原價屋（${tot.cpN} 項有比價）</span><span>${fmt(tot.cp)}</span></div>
+      <div><span>同樣這些品項我賣</span><span>${fmt(tot.cpSale)}</span></div>
+      <div><span>比原價屋便宜</span><span class="${diff >= 0 ? "up" : "dn"}">${fmt(diff)}${tot.cp ? `（${(diff / tot.cp * 100).toFixed(1)}%）` : ""}</span></div>
+      ${tot.pend ? `<div><span>未比價／待確認</span><span>${tot.pend} 項</span></div>` : ""}
+      ${(cfg.pct || cfg.add) ? `<div><span>估計毛利${tot.costSkip ? `（不含 ${tot.costSkip} 項自訂）` : ""}</span><span class="up">${fmt(tot.costSale - tot.cost)}</span></div>` : `<div class="meta">在 ⚙ 後台填加價參數就能估毛利</div>`}
+      ${tot.gift.length ? `<div class="gift" style="display:block;margin-top:4px">原價屋同品項有送：${tot.gift.map(esc).join("；")}</div>` : ""}
+    </div>`;
+  }
+  $("qBody").innerHTML = html;
+  $("qTot").textContent = `合計 ${fmt(tot.sale)}` + (tot.na ? `（另 ${tot.na} 項洽詢）` : "");
+}
+function lineHtml(l, s, tot) {
+  const li = lineInfo(l), sub = li.na ? 0 : li.price * l.q;
+  tot.sale += sub; if (li.na) tot.na++;
+  let h = `<div class="ln"><div class="lr">`;
+  if (s) h += `<span class="tag${s.req ? " req" : ""}">${esc(s.name)}</span>`;
+  else if (!l.k) h += `<span class="tag">自訂</span>`;
+  h += `<span class="n">${esc(l.n)}${li.gone ? ` <span class="dn" style="font-size:12px">（價目表已下架）</span>` : ""}${ADMIN && l.ov != null ? ` <span class="meta">原 ${priceTxt(li.base)}</span>` : ""}</span>`;
+  h += `<span class="q"><button data-act="q" data-id="${l.id}" data-d="-1">−</button><b>${l.q}</b><button data-act="q" data-id="${l.id}" data-d="1">+</button></span>`;
+  h += ADMIN ? `<input class="pin" type="number" data-act="ov" data-id="${l.id}" value="${li.na ? "" : li.price}" placeholder="洽詢" title="改這張單的售價">` : `<span>${priceTxt(li.price)}</span>`;
+  h += `<b style="min-width:72px;text-align:right">${li.na ? "洽詢" : fmt(sub)}</b>`;
+  h += `<button class="btn sec sm" data-act="swap" data-id="${l.id}">換</button><button class="x" data-act="rm" data-id="${l.id}" style="font-size:18px" title="移除">×</button></div>`;
+  if (!ADMIN) return h + `</div>`;
+
+  const cost = l.k && !li.na ? costOf(li.price) : null;
+  if (cost != null) { tot.cost += cost * l.q; tot.costSale += sub; } else if (!l.k) tot.costSkip++;
+  const c = cpOf(l, li), btn = (t, a = "mt") => `<button class="btn sec sm" data-act="${a}" data-id="${l.id}">${t}</button>`;
+  if (c.st === "ok" || c.st === "man") {
+    tot.cp += c.price * l.q; tot.cpSale += sub; tot.cpN++;
+    const d = c.price - li.price, it = c.it;
+    h += `<div class="cp"><div class="lr"><span class="n">原價屋：${it ? esc(it.n) : "手動輸入"} · <b>${fmt(c.price)}</b>${it && it.o ? ` <span class="meta">（${it.o > it.p ? "降價前" : "漲價前"} ${fmt(it.o)}，現價 ${fmt(it.p)}）</span>` : ""}</span>
+      ${li.na ? "" : `<span class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "我便宜" : "我貴"} ${fmt(Math.abs(d))}</span>`}${btn("改")}</div>`;
+    if (it && it.g) { h += it.g.map(g => `<div class="gift">🎁 ${esc(g)}</div>`).join(""); tot.gift.push(...it.g.map(g => g.replace(/^\[.*?\]\s*/, ""))); }
+    h += `</div>`;
+  } else if (c.st === "sug") {
+    tot.pend++;
+    h += `<div class="cp sug"><div class="lr"><span class="n">建議：${esc(c.it.n)} · ${fmt(c.price)} <span class="meta">相似 ${(c.s * 100) | 0}%</span>${c.it.g ? ` <span class="gift">🎁有贈品</span>` : ""}</span>
+      <button class="btn pri sm" data-act="ok" data-id="${l.id}" data-n="${esc(c.it.n)}">✓ 確認</button>${btn("找")}</div></div>`;
+  } else if (c.st === "none") {
+    h += `<div class="cp none"><div class="lr"><span class="n">原價屋沒有（不計入比價）</span>${btn("改")}</div></div>`;
+  } else if (c.st === "lost") {
+    tot.pend++;
+    h += `<div class="cp sug"><div class="lr"><span class="n">原價屋找不到「${esc(c.name)}」（下架或改名）</span>${btn("重新配對")}</div></div>`;
+  } else if (c.st === "nosug") {
+    tot.pend++;
+    h += `<div class="cp none"><div class="lr"><span class="n">沒有相近的原價屋品項</span>${btn("找／手動")}</div></div>`;
+  }
+  if (cost != null) h += `<div class="meta">估計成本 ${fmt(cost)} · 毛利 ${fmt(li.price - cost)}</div>`;
+  return h + `</div>`;
+}
+const findLine = id => cur().items.find(l => l.id === id);
+$("qBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName === "INPUT") return;
+  const a = b.dataset.act, l = b.dataset.id && findLine(b.dataset.id), q = cur();
+  if (a === "q") { l.q += +b.dataset.d; if (l.q <= 0) q.items = q.items.filter(x => x !== l); touch(); }
+  else if (a === "rm") { q.items = q.items.filter(x => x !== l); touch(); }
+  else if (a === "pick") openPicker(b.dataset.slot || null);
+  else if (a === "swap") openPicker(l.slot, l.id);
+  else if (a === "mt") openMatch(l.id);
+  else if (a === "ok") { if (l.k) { cpmap[l.n] = b.dataset.n; LS.set("cpmap", cpmap); } else l.cpN = b.dataset.n; touch(); }
+});
+$("qBody").addEventListener("change", e => {
+  const t = e.target, q = cur();
+  if (t.id === "qBuild") {
+    q.build = t.checked;
+    if (q.build) q.items.forEach(l => {
+      if (l.slot) return;
+      const s = lineInfo(l).live && slotOf(lineInfo(l).live.c);
+      if (s && !q.items.some(x => x.slot === s.id)) l.slot = s.id;
+    });
+    touch();
+  } else if (t.id === "qNote") { q.note = t.value; q.updated = Date.now(); saveQ(); }
+  else if (t.dataset.act === "ov") {
+    const l = findLine(t.dataset.id), li = lineInfo(l), v = t.value === "" ? NA_PRICE : Math.round(+t.value);
+    l.ov = v === li.base ? null : v; touch();
+  }
+});
+$("qTitle").onchange = () => { cur().title = $("qTitle").value.trim(); touch(); };
+$("qList").onchange = () => { curId = $("qList").value; saveQ(); renderQuote(); };
+$("qNew").onclick = () => { newQuote(); renderQuote(); $("qTitle").focus(); };
+$("qDup").onclick = () => {
+  const s = cur(), n = JSON.parse(JSON.stringify(s));
+  n.id = uid(); n.title = (s.title || "未命名") + "（複本）"; n.created = n.updated = Date.now(); n.items.forEach(l => l.id = uid());
+  quotes[n.id] = n; curId = n.id; saveQ(); renderQuote(); toast("已複製一份，可以改給別的客人");
 };
-$("cartBtn").onclick = () => $("cart").classList.add("open");
-$("cartClose").onclick = () => $("cart").classList.remove("open");
-$("cart").onclick = e => { if (e.target.id === "cart") $("cart").classList.remove("open"); };
-$("cartClear").onclick = () => { cart = {}; saveCart(); renderCart(); };
-$("cartCopy").onclick = () => {
-  const ks = Object.keys(cart); if (!ks.length) return;
-  const sum = ks.reduce((a, k) => a + cart[k].q * cart[k].p, 0);
-  const txt = [`【${SITE_NAME} 估價單】`,
-    ...ks.map(k => `${cart[k].n} ${fmt(cart[k].p)} × ${cart[k].q} = ${fmt(cart[k].p * cart[k].q)}`),
-    `合計：${fmt(sum)}`, CONTACT].filter(Boolean).join("\n");
+$("qDel").onclick = () => {
+  const q = cur(); if (!confirm(`刪除「${q.title || "未命名"}」？刪了無法復原`)) return;
+  delete quotes[q.id]; curId = null; cur(); saveQ(); renderQuote();
+};
+
+function quoteRows() {
+  const q = cur();
+  const lines = q.build ? [...SLOTS.map(s => q.items.find(l => l.slot === s.id)).filter(Boolean), ...q.items.filter(l => !l.slot)] : q.items;
+  let sum = 0;
+  const rows = lines.map(l => {
+    const li = lineInfo(l), s = q.build && l.slot && SLOTS.find(x => x.id === l.slot);
+    if (!li.na) sum += li.price * l.q;
+    return { cat: s ? s.name : "", n: l.n, q: l.q, p: li.price, na: li.na };
+  });
+  return { q, rows, sum };
+}
+$("qCopy").onclick = () => {
+  const { q, rows, sum } = quoteRows(); if (!rows.length) return toast("估價單是空的");
+  const txt = [`【${SITE_NAME} 估價單】${q.title ? " " + q.title : ""}`,
+    ...rows.map(r => `${r.cat ? "[" + r.cat + "] " : ""}${r.n} ${priceTxt(r.p)} × ${r.q}${r.na ? "" : " = " + fmt(r.p * r.q)}`),
+    `合計：${fmt(sum)}`, q.note, CONTACT].filter(Boolean).join("\n");
   navigator.clipboard.writeText(txt).then(() => toast("已複製，可貼到 LINE"), () => toast("複製失敗"));
 };
-function toast(m) { const x = $("toast"); x.textContent = m; x.style.opacity = 1; clearTimeout(x._t); x._t = setTimeout(() => x.style.opacity = 0, 1400); }
+$("qPrint").onclick = () => {
+  const { q, rows, sum } = quoteRows(); if (!rows.length) return toast("估價單是空的");
+  const d = new Date();
+  $("print").innerHTML = `<h2 style="margin:0 0 4px">${esc(SITE_NAME)} 估價單</h2>
+    <div>客戶／單據：${esc(q.title)}　日期：${d.toLocaleDateString("zh-TW")}　單號：${esc(q.id.toUpperCase())}</div><br>
+    <table><tr><th>#</th><th>類別</th><th>品名</th><th class="r">單價</th><th class="r">數量</th><th class="r">小計</th></tr>
+    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.cat)}</td><td>${esc(r.n)}</td><td class="r">${priceTxt(r.p)}</td><td class="r">${r.q}</td><td class="r">${r.na ? "洽詢" : fmt(r.p * r.q)}</td></tr>`).join("")}
+    <tr><td colspan="5" class="r"><b>合計</b></td><td class="r"><b>${fmt(sum)}</b></td></tr></table>
+    ${q.note ? `<p style="white-space:pre-wrap">備註：${esc(q.note)}</p>` : ""}
+    <p style="font-size:10pt">報價依當日價格，實際以出貨時為準。${esc(CONTACT)}</p>`;
+  const t0 = document.title;
+  document.title = `估價單_${q.title || "未命名"}_${d.toISOString().slice(0, 10)}`;  // 存 PDF 時的預設檔名
+  window.print(); document.title = t0;
+};
+
+/* ---------- 選商品 ---------- */
+let pkSlot = null, pkReplace = null;
+function openPicker(slot, replaceId) {
+  pkSlot = slot || null; pkReplace = replaceId || null;
+  const s = pkSlot && SLOTS.find(x => x.id === pkSlot);
+  $("pkTitle").textContent = s ? `選擇：${s.name}` : (pkReplace ? "換成其他商品" : "新增品項");
+  const def = s ? (CATS.find(c => s.cats.test(c)) || "") : "";
+  $("pkCat").innerHTML = `<option value="">全部分類</option>` + CATS.map(c => `<option${c === def ? " selected" : ""}>${esc(c)}</option>`).join("");
+  $("pkQ").value = ""; $("cuN").value = ""; $("cuP").value = "";
+  $("pk").classList.add("open"); renderPicker();
+}
+function renderPicker() {
+  const kws = kwOf($("pkQ").value), c = $("pkCat").value;
+  const rows = DATA.filter(i => (!c || i.c === c) && kws.every(k => i.n.toLowerCase().includes(k))).slice(0, 300);
+  $("pkBody").innerHTML = rows.length ? rows.map(i => `<div class="row" data-k="${esc(i.k)}" style="cursor:pointer"><span class="n">${hl(i.n, kws)}</span><span class="p">${priceTxt(i.p)}</span></div>`).join("") : `<div class="empty">找不到</div>`;
+}
+let t2; $("pkQ").oninput = () => { clearTimeout(t2); t2 = setTimeout(renderPicker, 120); };
+$("pkCat").onchange = renderPicker;
+function pickDone(it) {
+  const q = cur();
+  if (pkReplace) {
+    const l = findLine(pkReplace);
+    l.k = it.k || null; l.n = it.n; l.p = it.p; delete l.ov; delete l.cpN; delete l.cpMan;
+    touch();
+  } else if (pkSlot) setSlot(pkSlot, it);
+  else if (it.k) addItem(it);
+  else { q.items.push({ id: uid(), slot: null, k: null, n: it.n, p: it.p, q: 1 }); touch(); }
+  $("pk").classList.remove("open");
+}
+$("pkBody").onclick = e => { const r = e.target.closest("[data-k]"); if (r) pickDone(IDX.get(r.dataset.k)); };
+$("cuAdd").onclick = () => {
+  const n = $("cuN").value.trim(), p = Math.round(+$("cuP").value);
+  if (!n || $("cuP").value === "" || !(p >= 0)) return toast("請填品名和售價");
+  pickDone({ k: null, n, p });
+};
+
+/* ---------- 原價屋配對 ---------- */
+let mtId = null;
+async function openMatch(id) {
+  mtId = id; await loadCP();
+  const l = findLine(id), li = lineInfo(l);
+  $("mtMine").textContent = `我的：${l.n}　${priceTxt(li.price)}`;
+  $("mtMan").value = l.cpMan ?? "";
+  const mk = [...toks(l.n)].filter(([, w]) => w >= 3).map(([t]) => t).slice(0, 2).join(" ");
+  $("mtQ").value = ""; $("mtQ").placeholder = `搜尋原價屋品名（例：${mk || "型號"}）；空白時顯示建議`;
+  $("mt").classList.add("open"); renderMatch();
+}
+function renderMatch() {
+  const l = findLine(mtId); if (!l) return;
+  const kws = kwOf($("mtQ").value);
+  const list = kws.length
+    ? CP.filter(i => kws.every(k => i.n.toLowerCase().includes(k))).slice(0, 60).map(i => ({ i, s: null }))
+    : suggest(l.n, lineInfo(l).live?.c, 10);
+  const bound = l.k ? cpmap[l.n] : l.cpN;
+  $("mtBody").innerHTML = list.length ? list.map(({ i, s }) => `<div class="cand" data-n="${esc(i.n)}">
+    ${s != null ? `<span class="sc${s >= 0.5 ? " hi" : ""}">${(s * 100) | 0}%</span>` : ""}
+    <span class="n">${i.n === bound ? "✅ " : ""}${hl(i.n, kws)}<br><span class="meta">${esc(CPG[i.gi])} › ${esc(i.s)}</span>${i.g ? `<br><span class="gift">🎁 ${i.g.map(esc).join("；")}</span>` : ""}</span>
+    <span class="p">${fmt(i.p)}${i.o ? `<br><span class="meta">${i.o > i.p ? "降前" : "漲前"} ${fmt(i.o)}</span>` : ""}</span></div>`).join("")
+    : `<div class="empty">${CP && CP.length ? "沒有符合的，換個關鍵字（打型號最準）" : "原價屋資料尚未產生"}</div>`;
+}
+let t3; $("mtQ").oninput = () => { clearTimeout(t3); t3 = setTimeout(renderMatch, 150); };
+function bindMatch(val) {
+  const l = findLine(mtId);
+  delete l.cpMan;
+  if (l.k) { if (val === null) delete cpmap[l.n]; else cpmap[l.n] = val; LS.set("cpmap", cpmap); }
+  else { if (val === null) delete l.cpN; else l.cpN = val; }
+  $("mt").classList.remove("open"); touch();
+}
+$("mtBody").onclick = e => { const c = e.target.closest(".cand"); if (c) bindMatch(c.dataset.n); };
+$("mtNone").onclick = () => bindMatch("__none__");
+$("mtClear").onclick = () => bindMatch(null);
+$("mtManOk").onclick = () => {
+  const l = findLine(mtId), v = $("mtMan").value;
+  if (v === "") delete l.cpMan; else l.cpMan = Math.round(+v);
+  $("mt").classList.remove("open"); touch();
+};
+
+/* ---------- 後台：設定 + 批次配對 ---------- */
+$("setBtn").onclick = () => {
+  $("cfPct").value = cfg.pct || ""; $("cfAdd").value = cfg.add || "";
+  document.querySelectorAll("[name=cfBase]").forEach(r => r.checked = r.value === cfg.base);
+  $("cfGift").checked = cfg.gift;
+  const keep = $("bmCat").value;
+  $("bmCat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+  $("bmCat").value = keep || CATS.find(c => /主機板/.test(c)) || CATS[0];
+  $("st").classList.add("open"); $("bmBody").innerHTML = `<div class="empty">載入原價屋資料…</div>`;
+  loadCP().then(renderBM);
+};
+function saveCfg() {
+  cfg.pct = +$("cfPct").value || 0; cfg.add = +$("cfAdd").value || 0;
+  cfg.base = document.querySelector("[name=cfBase]:checked")?.value || "orig"; cfg.gift = $("cfGift").checked;
+  LS.set("adminCfg", cfg); renderQuote(); renderBM();
+}
+["cfPct", "cfAdd", "cfGift"].forEach(id => $(id).onchange = saveCfg);
+document.querySelectorAll("[name=cfBase]").forEach(r => r.onchange = saveCfg);
+$("bmCat").onchange = renderBM;
+function renderBM() {
+  if (!CP || !$("st").classList.contains("open")) return;
+  const c = $("bmCat").value, items = DATA.filter(i => i.c === c);
+  if (!CP.length) { $("bmBody").innerHTML = `<div class="empty">原價屋資料尚未產生</div>`; return; }
+  let done = 0;
+  const html = items.map(i => {
+    const b = cpmap[i.n], my = esc(i.n);
+    let right;
+    if (b === "__none__") { done++; right = `<span class="meta">原價屋沒有</span>`; }
+    else if (b && CP.byName.get(b)) { done++; const it = CP.byName.get(b); right = `<span class="up">✓</span> ${esc(it.n)} · ${fmt(cpPrice(it))}${it.g ? " 🎁" : ""}`; }
+    else {
+      const s = suggest(i.n, c, 1)[0];
+      right = (b ? `<span class="dn">原配對已下架</span> ` : "") + (s
+        ? `<span class="sc${s.s >= 0.5 ? " hi" : ""}">${(s.s * 100) | 0}%</span> ${esc(s.i.n)} · ${fmt(cpPrice(s.i))}${s.i.g ? " 🎁" : ""} <button class="btn pri sm" data-bm="ok" data-my="${my}" data-n="${esc(s.i.n)}">✓</button>`
+        : `<span class="meta">無建議</span>`) + ` <button class="btn sec sm" data-bm="none" data-my="${my}">沒有</button>`;
+    }
+    return `<div class="ln"><div>${my} <b>${priceTxt(i.p)}</b></div><div class="cp${b && b !== "__none__" && CP.byName.get(b) ? "" : b === "__none__" ? " none" : " sug"}">${right}${b ? ` <button class="btn sec sm" data-bm="undo" data-my="${my}">重配</button>` : ""}</div></div>`;
+  }).join("");
+  $("bmBody").innerHTML = `<div class="meta" style="margin:6px 0">此分類已處理 ${done} / ${items.length}</div>` + (items.length ? html : `<div class="empty">此分類沒有商品</div>`);
+}
+$("bmBody").onclick = e => {
+  const b = e.target.closest("[data-bm]"); if (!b) return;
+  const my = b.dataset.my;
+  if (b.dataset.bm === "ok") cpmap[my] = b.dataset.n;
+  else if (b.dataset.bm === "none") cpmap[my] = "__none__";
+  else delete cpmap[my];
+  LS.set("cpmap", cpmap); renderBM(); renderQuote();
+};
+$("bkOut").onclick = () => {
+  const blob = new Blob([JSON.stringify({ v: 1, quotes, cpmap, cfg }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `價目表備份_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("bkIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!confirm("匯入會合併估價單與配對（同一張單以備份檔為準），確定？")) return;
+    Object.assign(quotes, d.quotes || {}); Object.assign(cpmap, d.cpmap || {}); if (d.cfg) Object.assign(cfg, d.cfg);
+    saveQ(); LS.set("cpmap", cpmap); LS.set("adminCfg", cfg); renderQuote(); renderBM(); toast("匯入完成");
+  } catch (err) { toast("檔案格式錯誤"); }
+};
+$("admOff").onclick = () => { LS.set("admin", false); location.reload(); };
+
+/* ---------- 共用 ---------- */
+$("cartBtn").onclick = () => { $("qp").classList.add("open"); renderQuote(); };
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-close]"); if (c) { $(c.dataset.close).classList.remove("open"); return; }
+  if (e.target.classList.contains("ov")) e.target.classList.remove("open");
+});
+function toast(m) { const x = $("toast"); x.textContent = m; x.style.opacity = 1; clearTimeout(x._t); x._t = setTimeout(() => x.style.opacity = 0, 1500); }
+renderQuote();
 </script>
 </body>
 </html>
