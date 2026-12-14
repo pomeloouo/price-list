@@ -342,47 +342,60 @@ const BRAND = [[/華碩/g, " ASUS "], [/技嘉/g, " GIGABYTE "], [/微星/g, " M
   [/希捷/g, " SEAGATE "], [/威騰/g, " WD "], [/麗臺/g, " LEADTEK "], [/藍寶石?/g, " SAPPHIRE "], [/撼與/g, " SPARKLE "],
   [/映眾/g, " INNO3D "], [/宏碁/g, " ACER "], [/飛利浦/g, " PHILIPS "], [/羅技/g, " LOGITECH "], [/松聖/g, " MAVOLY "],
   [/全漢/g, " FSP "], [/振華/g, " SUPERFLOWER "], [/曜越/g, " THERMALTAKE "], [/喬思伯/g, " JONSBO "], [/君主/g, " MONTECH "],
-  [/凌航/g, " RAMSTA "], [/芝奇/g, " GSKILL "], [/G\.?SKILL/g, " GSKILL "], [/宇瞻/g, " APACER "], [/創見/g, " TRANSCEND "], [/三星/g, " SAMSUNG "], [/英特爾/g, " INTEL "], [/明基/g, " BENQ "], [/科賦/g, " KLEVV "], [/佰維/g, " BIWIN "], [/廣穎/g, " SILICONPOWER "], [/巨蟒/g, " ANACOMDA "], [/博帝/g, " PATRIOT "], [/威剛/g, " ADATA "], [/RYZEN\s*(\d)/g, " R$1 "], [/CORE\s*ULTRA\s*(\d)/g, " U$1 "]];
+  [/凌航/g, " RAMSTA "], [/芝奇/g, " GSKILL "], [/G\.?SKILL/g, " GSKILL "], [/宇瞻/g, " APACER "], [/創見/g, " TRANSCEND "], [/三星/g, " SAMSUNG "], [/英特爾/g, " INTEL "], [/明基/g, " BENQ "], [/台達/g, " DELTA "], [/海韻/g, " SEASONIC "], [/銀欣/g, " SILVERSTONE "], [/安耐美/g, " ENERMAX "], [/艾維克/g, " EVGA "], [/科賦/g, " KLEVV "], [/佰維/g, " BIWIN "], [/廣穎/g, " SILICONPOWER "], [/巨蟒/g, " ANACOMDA "], [/博帝/g, " PATRIOT "], [/威剛/g, " ADATA "], [/RYZEN\s*(\d)/g, " R$1 "], [/CORE\s*ULTRA\s*(\d)/g, " U$1 "]];
 const STOP = new Set("HDMI DP VGA LAN ATX MATX ITX M2 BT TLC QLC SATA SATA3 PCIE USB TYPE TYPEC IPS VA TN HZ MHZ GB TB MB CM MM NB LED RGB ARGB MPK CSM AI".split(" "));
-const LOW = /^(DDR\d|WIFI\d?|GEN\d|PCIE\d|USB\d+|\d+W|\d+HZ|\d+MHZ|\d{1,2}G|\d{1,3}M|\d+(GB|TB)|2280|CL\d+)$/;
+const LOW = /^(DDR\d|WIFI\d?|GEN\d|PCIE\d|USB\d+|\d+W|\d+HZ|\d+MHZ|\d{1,2}G|\d{1,3}M|\d+(GB|TB|MM|CM)|2280|CL\d+)$/;
 function toks(s) {
   let t = s.normalize("NFKC").toUpperCase();
   for (const [re, r] of BRAND) t = t.replace(re, r);
   const m = new Map();
-  const wOf = x => /\d/.test(x) && /[A-Z]/.test(x) ? (x.length >= 4 ? 3 : 1.5) : /^\d+$/.test(x) ? (x.length >= 3 ? 1.5 : 0) : 1;  // R5、AM4 這類短代號不算型號
+  const wOf = x => /\d/.test(x) && /[A-Z]/.test(x) ? (x.length >= 4 ? 3 : 1.5) : /^\d+$/.test(x) ? (x.length >= 3 ? 0.5 : 0) : 1;  // R5、AM4 這類短代號不算型號
   const add = (x, w) => { if (x.length < 2 || STOP.has(x) || !w) return; if (LOW.test(x)) w = Math.min(w, 0.7); m.set(x, Math.max(m.get(x) || 0, w)); };
   const seq = [];
   for (const r of t.matchAll(/[A-Z0-9]+(?:[-.+_][A-Z0-9]+)*/g)) {
     const parts = r[0].split(/[-.+_]/), j = parts.join("");
-    add(j, wOf(j)); seq.push(j);
+    add(j, wOf(j)); seq.push({ j, s: r.index, e: r.index + r[0].length });
     if (parts.length > 1) parts.forEach(p => add(p, Math.min(wOf(p), 1.5)));
   }
-  for (let i = 0; i + 1 < seq.length; i++) {  // "RX 9060 XT" → RX9060、9060XT
-    const a = seq[i], b = seq[i + 1];
+  for (let i = 0; i + 1 < seq.length; i++) {  // 只合併原文直接相鄰的：「RX 9060 XT」→ RX9060、9060XT
+    const a = seq[i].j, b = seq[i + 1].j;
+    if (!/^\s+$/.test(t.slice(seq[i].e, seq[i + 1].s)) || STOP.has(a) || GENERIC.has(a) || STOP.has(b)) continue;
     if ((/^[A-Z]+$/.test(a) && /^\d+$/.test(b)) || (/^\d+$/.test(a) && /^[A-Z]{1,3}$/.test(b))) add(a + b, 3);
   }
+  m.color = /白|WHITE|WH\b/.test(t) ? "W" : /黑|BLACK|BK\b/.test(t) ? "B" : "";
   const raw = s.normalize("NFKC").toUpperCase();
   const st = raw.match(/(\d+)\s*GB?\s*[*X×]\s*2(?!\d)/);
   m.kit = !!st || /雙通/.test(raw); m.stick = st ? +st[1] : null;   // 記憶體雙通道套裝與單條容量
   m.nb = /\bNB\b|筆電|SO-?DIMM/.test(raw);
   return m;
 }
-const BRANDS = new Set("ASUS GIGABYTE MSI CRUCIAL KINGSTON ADATA XPG TEAM CM CORSAIR SEAGATE WD LEADTEK SAPPHIRE SPARKLE INNO3D ACER PHILIPS LOGITECH MAVOLY FSP SUPERFLOWER THERMALTAKE JONSBO MONTECH RAMSTA AGI PNY UMAX GSKILL APACER TRANSCEND SAMSUNG AOC BENQ VIEWSONIC LG ZOTAC GALAX PALIT MICROSOFT HP DELL LENOVO ANACOMDA BIWIN KLEVV SILICONPOWER PATRIOT HIKVISION LEXAR SANDISK BIOSTAR ASROCK INTEL AMD".split(" "));
-const capsOf = T => [...T.keys()].filter(t => /^\d+(GB|TB|G|T)$/.test(t) && !/^\d(\.\d)?G$/.test(t)).map(t => t.replace(/B$/, ""));
+const BRANDS = new Set("ASUS GIGABYTE MSI CRUCIAL KINGSTON ADATA XPG TEAM CM CORSAIR SEAGATE WD LEADTEK SAPPHIRE SPARKLE INNO3D ACER PHILIPS LOGITECH MAVOLY FSP SUPERFLOWER THERMALTAKE JONSBO MONTECH RAMSTA AGI PNY UMAX GSKILL APACER TRANSCEND SAMSUNG AOC BENQ VIEWSONIC LG ZOTAC GALAX PALIT MICROSOFT HP DELL LENOVO ANACOMDA BIWIN DELTA SEASONIC KLEVV SILICONPOWER PATRIOT HIKVISION LEXAR SANDISK BIOSTAR ASROCK INTEL AMD".split(" "));
+const GENERIC = new Set("GAMING PRO PLUS WIFI BLACK WHITE RGB ARGB EDITION MINI MAX ULTRA ELITE PRIME TUF ROG STRIX OC DUAL TWIN FAN CASE TOWER MESH GLASS NVIDIA RADEON GEFORCE RTX GTX RX DDR SSD HDD NVME PCIE NB AM AMD INTEL CORE".split(" "));
+const capsOf = T => [...T.keys()].filter(t => (/^\d+(GB|TB|G|T)$/.test(t) && !/^\d(\.\d)?G$/.test(t)) || /^\d{3,4}W$/.test(t)).map(t => t.replace(/B$/, ""));  // 容量、電源瓦數
 const brandsOf = T => [...T.keys()].filter(t => BRANDS.has(t) && t !== "INTEL" && t !== "AMD");
 function score(A, B) {
   const ba = brandsOf(A), bb = brandsOf(B);
-  const brandPen = ba.length && bb.length && !ba.some(x => bb.includes(x)) ? 0.4 : 1;  // 品牌不同大幅降分
+  const brandPen = ba.length && !ba.some(x => B.has(x)) ? 0.4 : 1;  // 我的品牌沒出現在對方品名 → 大幅降分
   const ca = capsOf(A), cb = capsOf(B);
   const capPen = ca.length && cb.length && !ca.some(x => cb.includes(x)) ? 0.5 : 1;  // 容量不同降分
   let kitPen = A.kit !== B.kit ? 0.5 : 1;  // 單條 vs 雙通道套裝
   if (A.stick && B.stick && A.stick !== B.stick) kitPen = 0.4;      // 套裝的單條容量不同
   const nbPen = A.nb !== B.nb && /DDR/.test([...A.keys()].join(" ")) ? 0.6 : 1;  // 筆電條 vs 桌機條
-  return brandPen * capPen * kitPen * nbPen * score0(A, B);
+  const colorPen = A.color && B.color && A.color !== B.color ? 0.85 : 1;  // 黑白款不同
+  return brandPen * capPen * kitPen * nbPen * colorPen * score0(A, B);
 }
 function score0(A, B) {
   let S = 0, WA = 0, WB = 0, model = false;
-  for (const [t, w] of A) { WA += w; const wb = B.get(t); if (wb) { S += Math.min(w, wb); if (w >= 3 && wb >= 3) model = true; } }
+  let brand = false, word = false;
+  for (const [t, w] of A) {
+    WA += w; const wb = B.get(t);
+    if (!wb) continue;
+    S += Math.min(w, wb);
+    if (w >= 3 && wb >= 3) model = true;
+    if (BRANDS.has(t)) brand = true;
+    else if (!GENERIC.has(t) && /^[A-Z]{2,}\d*$/.test(t)) word = true;
+  }
+  if (!model && brand && word) model = true;   // 機殼、散熱器這類純英文型號（如 MONTECH XR）
   for (const w of B.values()) WB += w;
   if (!model || !WA || !WB) return 0;
   return 0.7 * S / WA + 0.3 * S / WB;
