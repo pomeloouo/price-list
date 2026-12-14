@@ -68,6 +68,18 @@ mark{background:#fff1a8;padding:0}
 .warnbox{background:#fff8e6;color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0}
 label.ck{display:flex;gap:6px;align-items:center;font-size:14px;margin:3px 0}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+#cv{position:fixed;inset:0;z-index:16;background:#fff;display:none;flex-direction:column}
+#cv.open{display:flex}
+.cvh{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cvb{flex:1;display:flex;min-height:0}
+#cvL{width:42%;overflow:auto;padding:8px 12px;border-right:2px solid var(--line)}
+#cvR{flex:1;display:flex;flex-direction:column;min-width:0}
+#cvR iframe{flex:1;border:0;width:100%}
+.cvl{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}
+.cvl.bad{border-color:var(--hot);background:#fff5f5}.cvl.good{border-color:#bfe3c8;background:#f6fbf7}
+.vbadge{border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0}
+.vbadge.ok{background:#e3f4e8;color:var(--ok)}.vbadge.stale{background:#fdecea;color:var(--hot)}
+@media(max-width:800px){.cvb{flex-direction:column}#cvL{width:auto;max-height:45vh;border-right:0;border-bottom:2px solid var(--line)}#cvR iframe{min-height:55vh}}
 #print{display:none}
 @media print{
   body>*:not(#print){display:none!important}
@@ -112,6 +124,7 @@ label.ck{display:flex;gap:6px;align-items:center;font-size:14px;margin:3px 0}
   <div class="sb" id="qBody"></div>
   <div class="sf">
     <span class="tot" id="qTot">合計 $0</span>
+    <button class="btn sec adm" id="qVerify">🔍 原價屋原站核對</button>
     <button class="btn sec" id="qCopy">複製文字</button>
     <button class="btn pri" id="qPrint">列印 / 存 PDF</button>
   </div>
@@ -169,6 +182,20 @@ label.ck{display:flex;gap:6px;align-items:center;font-size:14px;margin:3px 0}
   </div>
 </div></div>
 
+<!-- 原價屋原站核對（後台） -->
+<div id="cv">
+  <div class="cvh">
+    <button class="x" id="cvClose" title="關閉">‹</button>
+    <b style="flex:1">原價屋原站核對：左邊估價單／右邊原價屋即時頁面</b>
+    <button class="btn sec sm" id="cvReload">重新帶入</button>
+    <a class="btn sec sm" id="cvNewTab" target="_blank" rel="noopener">在新分頁開原價屋</a>
+    <button class="btn pri sm" id="cvOk">✅ 我已人工核對</button>
+  </div>
+  <div class="cvb">
+    <div id="cvL"></div>
+    <div id="cvR"><iframe id="cvF" title="原價屋估價頁"></iframe></div>
+  </div>
+</div>
 <div id="print"></div>
 <div id="toast"></div>
 
@@ -459,6 +486,7 @@ function renderQuote() {
   html += `<div class="sec-t">備註（會印在 PDF 上）</div><textarea id="qNote" rows="2" style="width:100%">${esc(q.note)}</textarea>`;
 
   if (ADMIN) {
+    html += verifyBadge(q);
     const diff = tot.cp - tot.cpSale;
     html += `<div class="sum"><b>後台試算</b>
       <div><span>我的總價</span><span>${fmt(tot.sale)}</span></div>
@@ -725,6 +753,98 @@ $("bkIn").onchange = async e => {
   } catch (err) { toast("檔案格式錯誤"); }
 };
 $("admOff").onclick = () => { LS.set("admin", false); location.reload(); };
+
+/* ---------- 原價屋原站核對（需 Tampermonkey 腳本 coolpc-helper.user.js） ---------- */
+const CP_ORIGIN = "https://www.coolpc.com.tw", CP_URL = CP_ORIGIN + "/evaluate.php";
+let cvLive = null, cvTimer = null;
+// 這張單裡已配對原價屋品項的列（手動價、沒有、未確認的不送）
+function cvLines() {
+  const q = cur(), out = [];
+  for (const l of q.items) {
+    const li = lineInfo(l), c = cpOf(l, li);
+    out.push({ l, li, c, send: c.st === "ok" });
+  }
+  return out;
+}
+function cvSignature(q) { return q.items.map(l => `${l.id}:${l.q}:${l.k ? cpmap[l.n] || "" : l.cpN || ""}`).join("|"); }
+function cvOpen() {
+  if (!CP) return loadCP().then(cvOpen);
+  const rows = cvLines(), list = rows.filter(r => r.send).map(r => ({ id: r.l.id, n: r.c.it.n, q: r.l.q }));
+  if (!list.length) return toast("這張單還沒有已確認配對的原價屋品項");
+  const url = CP_URL + "#pl=" + encodeURIComponent(JSON.stringify(list));
+  cvLive = null; $("cvNewTab").href = url;
+  $("cvF").src = "about:blank"; setTimeout(() => { $("cvF").src = url; }, 50);
+  $("cv").classList.add("open"); cvRender();
+  clearTimeout(cvTimer);
+  cvTimer = setTimeout(() => { if (!cvLive) cvRender("timeout"); }, 12000);
+}
+function cvRender(flag) {
+  const q = cur(), rows = cvLines(), byId = new Map((cvLive?.items || []).map(r => [r.id, r]));
+  let mine = 0, mineSent = 0, html = "";
+  if (flag === "timeout") html += `<div class="warnbox">12 秒內沒收到原價屋回應。請確認 Tampermonkey 已安裝並啟用「價目表：原價屋自動選品」腳本：<a href="coolpc-helper.user.js" target="_blank">點這裡安裝</a>。或按上方「在新分頁開原價屋」直接看。</div>`;
+  else if (!cvLive) html += `<div class="meta">原價屋頁面載入中，腳本選好品項後這裡會顯示即時價格…</div>`;
+  for (const { l, li, c, send } of rows) {
+    const sub = li.na ? 0 : li.price * l.q; mine += sub;
+    let cls = "", right;
+    if (!send) {
+      right = c.st === "man" ? `原價屋價為手動輸入 ${fmt(c.price)}，無法在原站核對` : c.st === "none" ? "原價屋沒有此項" : `<span class="dn">尚未確認配對（先在估價單按 ✓ 或「找」）</span>`;
+    } else {
+      mineSent += sub;
+      const r = byId.get(l.id);
+      if (!cvLive) right = `原價屋：${esc(c.it.n)}<br>抓取價 ${fmt(c.it.p)}`;
+      else if (!r || !r.found) { cls = "bad"; right = `<b class="dn">原價屋頁面找不到此品項（可能下架或改名）</b>`; }
+      else if (r.dup) { cls = "bad"; right = `<b class="dn">同大類第 2 項：原價屋一個大類只有一個選單，請在右邊手動加選核對</b>`; }
+      else {
+        const diffJson = r.unit !== c.it.p, gap = r.unit * l.q - sub;
+        cls = diffJson ? "bad" : "good";
+        right = `原價屋<b>即時</b>單價 <b>${fmt(r.unit)}</b> × ${r.q}${r.qCut ? "（原價屋最多選 10）" : ""} = ${fmt(r.sub)}`
+          + (diffJson ? `<br><b class="dn">與抓取價 ${fmt(c.it.p)} 不同，原價屋已改價</b>` : `<br><span class="meta">與抓取價一致</span>`)
+          + (li.na ? "" : `<br><span class="${gap >= 0 ? "up" : "dn"}">${gap >= 0 ? "我便宜" : "我貴"} ${fmt(Math.abs(gap))}</span>`)
+          + (c.it.g ? `<br><span class="gift">🎁 ${c.it.g.map(esc).join("；")}</span>` : "");
+      }
+    }
+    html += `<div class="cvl ${cls}"><div><b>${esc(l.n)}</b></div><div>我的：${li.na ? "洽詢" : fmt(li.price)} × ${l.q} = ${li.na ? "洽詢" : fmt(sub)}</div><div>${right}</div></div>`;
+  }
+  if (cvLive) {
+    const d = cvLive.total - mineSent;
+    html += `<div class="sum"><div><span>原價屋即時合計（右邊頁面標題）</span><b>${fmt(cvLive.total)}</b></div>
+      <div><span>同樣品項我賣</span><b>${fmt(mineSent)}</b></div>
+      <div><span>比原價屋便宜</span><b class="${d >= 0 ? "up" : "dn"}">${fmt(d)}${cvLive.total ? `（${(d / cvLive.total * 100).toFixed(1)}%）` : ""}</b></div>
+      <div class="meta">以右邊原價屋頁面為準：請看右邊選中的品名、數量與合計，確認無誤再按「✅ 我已人工核對」。</div></div>`;
+  }
+  $("cvL").innerHTML = html;
+}
+window.addEventListener("message", e => {
+  if (e.origin !== CP_ORIGIN || !e.data || e.data.type !== "coolpc-live") return;
+  cvLive = e.data; clearTimeout(cvTimer); cvRender();
+});
+$("qVerify").onclick = cvOpen;
+$("cvReload").onclick = cvOpen;
+$("cvClose").onclick = () => { $("cv").classList.remove("open"); $("cvF").src = "about:blank"; renderQuote(); };
+$("cvOk").onclick = () => {
+  if (!cvLive) return toast("還沒收到原價屋即時價格，無法記錄核對");
+  const q = cur(), snap = {}, live = {};
+  for (const { l, c, send } of cvLines()) if (send) snap[l.id] = c.it.p;   // 核對當下的抓取價，之後抓取價變了才提醒
+  for (const r of cvLive.items) if (r.found && !r.dup) live[r.id] = r.unit;
+  q.verified = { at: Date.now(), total: cvLive.total, snap, live, sig: cvSignature(q) };
+  touch(); toast("已記錄人工核對"); $("cv").classList.remove("open"); $("cvF").src = "about:blank";
+};
+// 估價單上顯示核對狀態
+function verifyBadge(q) {
+  const v = q.verified;
+  if (!v) return `<div class="vbadge stale">尚未在原價屋原站人工核對</div>`;
+  const when = new Date(v.at).toLocaleString("zh-TW", { hour12: false });
+  const why = [];
+  if (v.sig !== cvSignature(q)) why.push("之後估價單有修改");
+  if (CP && CP.length) for (const l of q.items) {
+    if (!(l.id in v.snap)) continue;
+    const c = cpOf(l, lineInfo(l));
+    if (c.st === "ok" && c.it.p !== v.snap[l.id]) { why.push("原價屋價格已變動"); break; }
+  }
+  return why.length
+    ? `<div class="vbadge stale">上次核對 ${when}（原價屋合計 ${fmt(v.total)}），但${why.join("、")}，請重新核對</div>`
+    : `<div class="vbadge ok">✅ 已人工核對原價屋原站 ${when}（原價屋合計 ${fmt(v.total)}）</div>`;
+}
 
 /* ---------- 共用 ---------- */
 $("cartBtn").onclick = () => { $("qp").classList.add("open"); renderQuote(); };
