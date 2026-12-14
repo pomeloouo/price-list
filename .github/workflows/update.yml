@@ -1,0 +1,43 @@
+name: 更新商品資料
+
+on:
+  schedule:
+    - cron: "17 22,10 * * *"   # UTC 22:17 / 10:17 = 台灣 06:17 / 18:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓取並解析
+        env:
+          SOURCE_URL: ${{ secrets.SOURCE_URL }}
+          MARKUP_PCT: ${{ vars.MARKUP_PCT }}
+          MARKUP_ADD: ${{ vars.MARKUP_ADD }}
+          ROUND_TO: ${{ vars.ROUND_TO }}
+        run: python scripts/fetch.py
+
+      - name: 有變動才 commit
+        run: |
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "data.json 無變動"
+            exit 0
+          fi
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git commit -m "update data"
+          git push
