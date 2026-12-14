@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>商品價目表</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mute:#6b7380;--line:#e3e6eb;--acc:#0b6bcb;--acc2:#e8f1fb;--hot:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}
+.meta{font-size:12px;color:var(--mute)}
+.bar{display:flex;gap:8px;margin-top:8px}
+input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=search]{flex:1;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:960px;margin:0 auto;padding:10px 12px 110px}
+.cat{margin:16px 0 6px;font-weight:700;font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.n{flex:1;min-width:0;word-break:break-word}
+.p{font-weight:700;white-space:nowrap}
+.add{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--acc);background:var(--acc2);color:var(--acc);font-size:20px;line-height:1;cursor:pointer}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+mark{background:#fff1a8;padding:0}
+#cartBtn{position:fixed;right:14px;bottom:14px;z-index:6;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:700;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+#cart{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:none}
+#cart.open{display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:85vh;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sb{overflow:auto;padding:8px 14px;flex:1}
+.ci{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ci .n{font-size:14px}
+.q{display:flex;align-items:center;gap:4px}
+.q button{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+.sf{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tot{flex:1;font-size:18px;font-weight:700}
+.btn{border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+.pri{background:var(--acc);color:#fff}.sec{background:#eef0f3}
+.x{background:none;border:0;font-size:22px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="siteName">商品價目表</h1>
+    <span class="meta" id="meta">載入中…</span>
+  </div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜尋品名（空格分隔多個關鍵字）">
+    <select id="sort">
+      <option value="">預設排序</option>
+      <option value="asc">價格低→高</option>
+      <option value="desc">價格高→低</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main id="list"></main>
+
+<button id="cartBtn">估價單 (0)</button>
+<div id="cart">
+  <div class="sheet">
+    <div class="sh"><b>估價單</b><button class="x" id="cartClose">×</button></div>
+    <div class="sb" id="cartBody"></div>
+    <div class="sf">
+      <span class="tot" id="cartTot">合計 $0</span>
+      <button class="btn sec" id="cartClear">清空</button>
+      <button class="btn pri" id="cartCopy">複製估價內容</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== 自訂區 ===== */
+const SITE_NAME = "商品價目表";          // 你的店名
+const CONTACT   = "";                    // 估價單複製時附在最後，例如 "LINE: xxx / 電話: xxx"
+/* ================== */
+
+document.title = SITE_NAME;
+document.getElementById("siteName").textContent = SITE_NAME;
+
+let DATA = [], curCat = "全部", cart = {};
+const $ = id => document.getElementById(id);
+const fmt = n => "$" + n.toLocaleString("en-US");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+try { cart = JSON.parse(localStorage.getItem("cart") || "{}"); } catch (e) { cart = {}; }
+const saveCart = () => { try { localStorage.setItem("cart", JSON.stringify(cart)); } catch (e) {} };
+
+fetch("data.json?t=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    DATA = d.categories.flatMap(c => c.items.map(i => ({ c: c.c, n: i.n, p: i.p })));
+    $("meta").textContent = `共 ${d.count} 項 · 更新 ${d.updated}`;
+    // 品名或價格已變動的估價項目同步更新；已下架的移除
+    const idx = new Map(DATA.map(i => [i.c + "|" + i.n, i]));
+    for (const k in cart) { const it = idx.get(k); if (it) cart[k].p = it.p; else delete cart[k]; }
+    saveCart();
+    buildChips(d.categories.map(c => c.c));
+    render(); renderCart();
+  })
+  .catch(() => { $("meta").textContent = "資料載入失敗"; });
+
+function buildChips(cats) {
+  $("chips").innerHTML = ["全部", ...cats].map(c =>
+    `<button class="chip${c === curCat ? " on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+}
+$("chips").onclick = e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  curCat = b.dataset.c;
+  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  render(); window.scrollTo(0, 0);
+};
+
+function render() {
+  const kws = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let rows = DATA.filter(i =>
+    (curCat === "全部" || i.c === curCat) &&
+    kws.every(k => i.n.toLowerCase().includes(k)));
+  const s = $("sort").value;
+  if (s) rows = [...rows].sort((a, b) => s === "asc" ? a.p - b.p : b.p - a.p);
+
+  const hl = t => {
+    let h = esc(t);
+    kws.forEach(k => { h = h.replace(new RegExp(esc(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); });
+    return h;
+  };
+  if (!rows.length) { $("list").innerHTML = `<div class="empty">找不到符合的商品</div>`; return; }
+
+  let html = "", last = null;
+  rows.forEach((i, k) => {
+    if (!s && i.c !== last) { html += `<div class="cat">${esc(i.c)}</div>`; last = i.c; }
+    html += `<div class="row"><span class="n">${hl(i.n)}</span><span class="p">${fmt(i.p)}</span>` +
+            `<button class="add" data-k="${esc(i.c + "|" + i.n)}" title="加入估價單">+</button></div>`;
+  });
+  $("list").innerHTML = html;
+}
+let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(render, 150); };
+$("sort").onchange = render;
+
+$("list").onclick = e => {
+  const b = e.target.closest(".add"); if (!b) return;
+  const k = b.dataset.k, it = DATA.find(i => i.c + "|" + i.n === k);
+  cart[k] = cart[k] ? { ...cart[k], q: cart[k].q + 1 } : { n: it.n, p: it.p, q: 1 };
+  saveCart(); renderCart(); toast("已加入估價單");
+};
+
+function renderCart() {
+  const ks = Object.keys(cart);
+  const qty = ks.reduce((a, k) => a + cart[k].q, 0);
+  const sum = ks.reduce((a, k) => a + cart[k].q * cart[k].p, 0);
+  $("cartBtn").textContent = `估價單 (${qty})`;
+  $("cartTot").textContent = "合計 " + fmt(sum);
+  $("cartBody").innerHTML = ks.length ? ks.map(k => `
+    <div class="ci"><span class="n">${esc(cart[k].n)}<br><small>${fmt(cart[k].p)}</small></span>
+      <span class="q"><button data-k="${esc(k)}" data-d="-1">−</button><b>${cart[k].q}</b><button data-k="${esc(k)}" data-d="1">+</button></span>
+      <b>${fmt(cart[k].p * cart[k].q)}</b></div>`).join("")
+    : `<div class="empty">尚未加入商品</div>`;
+}
+$("cartBody").onclick = e => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  const k = b.dataset.k; cart[k].q += +b.dataset.d;
+  if (cart[k].q <= 0) delete cart[k];
+  saveCart(); renderCart();
+};
+$("cartBtn").onclick = () => $("cart").classList.add("open");
+$("cartClose").onclick = () => $("cart").classList.remove("open");
+$("cart").onclick = e => { if (e.target.id === "cart") $("cart").classList.remove("open"); };
+$("cartClear").onclick = () => { cart = {}; saveCart(); renderCart(); };
+$("cartCopy").onclick = () => {
+  const ks = Object.keys(cart); if (!ks.length) return;
+  const sum = ks.reduce((a, k) => a + cart[k].q * cart[k].p, 0);
+  const txt = [`【${SITE_NAME} 估價單】`,
+    ...ks.map(k => `${cart[k].n} ${fmt(cart[k].p)} × ${cart[k].q} = ${fmt(cart[k].p * cart[k].q)}`),
+    `合計：${fmt(sum)}`, CONTACT].filter(Boolean).join("\n");
+  navigator.clipboard.writeText(txt).then(() => toast("已複製，可貼到 LINE"), () => toast("複製失敗"));
+};
+function toast(m) { const x = $("toast"); x.textContent = m; x.style.opacity = 1; clearTimeout(x._t); x._t = setTimeout(() => x.style.opacity = 0, 1400); }
+</script>
+</body>
+</html>
