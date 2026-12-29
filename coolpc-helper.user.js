@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         價目表：原價屋自動選品
-// @namespace    https://pomeloouo.github.io/price-list/
-// @version      1.2
-// @updateURL    https://pomeloouo.github.io/price-list/coolpc-helper.user.js
-// @downloadURL  https://pomeloouo.github.io/price-list/coolpc-helper.user.js
+// @namespace    https://pc.pomelouo.com/
+// @version      1.3
+// @updateURL    https://pc.pomelouo.com/coolpc-helper.user.js
+// @downloadURL  https://pc.pomelouo.com/coolpc-helper.user.js
 // @description  從價目表後台帶入品項，在原價屋估價頁自動選好品項與數量，並把原價屋即時價格回傳給價目表；順便關掉進站廣告。只選選單，不改原價屋頁面上的任何價格。
 // @match        https://www.coolpc.com.tw/evaluate.php*
 // @grant        none
@@ -12,7 +12,7 @@
 
 (function () {
   "use strict";
-  const PARENT = "https://pomeloouo.github.io";   // 只回傳給自己的價目表
+  const PARENT = "https://pomelouo.com";   // 只回傳給自己的價目表
   const m = location.hash.match(/[#&]pl=([^&]+)/);
   if (!m) return;
   let list;
